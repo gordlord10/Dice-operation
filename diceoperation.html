@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DiceOperation</title>
+  <meta name="description" content="DiceOperation is a math dice game where you build equations using operators.">
+  <meta name="robots" content="index, follow">
+  <style>
+    body {
+      background: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    #equation {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .die {
+      width: 60px;
+      height: 60px;
+      background: #222;
+      border: 2px solid #555;
+      border-radius: 10px;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: grab;
+    }
+
+    .operator {
+      width: 40px;
+      height: 40px;
+      background: #333;
+      border: 2px dashed #666;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .operator:hover {
+      background: #555;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎲 DiceOperation</h1>
+  <button id="rollBtn">Roll Dice</button>
+  <div id="equation"></div>
+  <h2 id="result">Result: 0</h2>
+
+  <script>
+    const rollBtn = document.getElementById("rollBtn");
+    const equationDiv = document.getElementById("equation");
+    const resultText = document.getElementById("result");
+
+    let dice = [];
+    let operators = ["+", "+", "+", "+"];
+
+    rollBtn.addEventListener("click", rollDice);
+
+    function rollDice() {
+      dice = [];
+      for (let i = 0; i < 5; i++) {
+        dice.push(Math.floor(Math.random() * 6) + 1);
+      }
+      renderEquation();
+      calculate();
+    }
+
+    function renderEquation() {
+      equationDiv.innerHTML = "";
+
+      dice.forEach((value, index) => {
+        const die = document.createElement("div");
+        die.className = "die";
+        die.textContent = value;
+        die.draggable = true;
+
+        die.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("index", index);
+        });
+
+        die.addEventListener("dragover", e => e.preventDefault());
+
+        die.addEventListener("drop", e => {
+          const from = e.dataTransfer.getData("index");
+          const temp = dice[from];
+          dice[from] = dice[index];
+          dice[index] = temp;
+          renderEquation();
+          calculate();
+        });
+
+        equationDiv.appendChild(die);
+
+        if (index < 4) {
+          const op = document.createElement("div");
+          op.className = "operator";
+          op.textContent = operators[index];
+
+          op.addEventListener("click", () => {
+            // For now only + is available
+            operators[index] = "+";
+            renderEquation();
+            calculate();
+          });
+
+          equationDiv.appendChild(op);
+        }
+      });
+    }
+
+    function calculate() {
+      let total = dice[0];
+
+      for (let i = 0; i < operators.length; i++) {
+        if (operators[i] === "+") {
+          total += dice[i + 1];
+        }
+      }
+
+      resultText.textContent = "Result: " + total;
+    }
+
+    // Roll once at start
+    rollDice();
+  </script>
+</body>
+</html>
